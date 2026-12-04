@@ -6,6 +6,7 @@ export default defineConfig({
   testDir: 'e2e',
   timeout: 45_000,
   fullyParallel: true,
+  workers: 4, // headless WebGL is software-rendered; too many parallel workers starve it
   reporter: [['list']],
   use: {
     baseURL: external ?? 'http://localhost:4173',

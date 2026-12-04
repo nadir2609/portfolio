@@ -57,7 +57,7 @@ describe('generateNetwork', () => {
     for (let k = 0; k < centers.length - 1; k++) {
       const d = dist(centers[k], centers[k + 1])
       expect(d).toBeGreaterThanOrEqual(6)
-      expect(d).toBeLessThanOrEqual(14)
+      expect(d).toBeLessThanOrEqual(16)
       expect(Math.sign(centers[k][0])).not.toBe(Math.sign(centers[k + 1][0]))
     }
   })

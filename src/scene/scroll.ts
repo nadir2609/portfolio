@@ -1,6 +1,6 @@
 /**
  * Maps scroll position to a continuous stop index.
- * sectionTops: document-relative tops of the [data-stop] sections, in stop order.
+ * sectionTops: document-relative anchor lines of the [data-stop] sections, in stop order.
  * The reference line is the vertical middle of the viewport.
  */
 export function scrollToStop(sectionTops: number[], scrollY: number, viewportH: number): number {

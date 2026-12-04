@@ -35,9 +35,9 @@ export function generateNetwork(opts: NetworkOptions): Network {
   let z = 0
   opts.stopIds.forEach((id, k) => {
     const side = k % 2 === 0 ? -1 : 1
-    const x = side * (2.5 + rand() * 1.5)
-    const y = (rand() - 0.5) * 3
-    if (k > 0) z -= 7 + rand() * 2
+    const x = side * (4.5 + rand() * 1.2)
+    const y = (rand() - 0.5) * 1.5
+    if (k > 0) z -= 9 + rand() * 2
     clusters.push({ id, center: [x, y, z], radius: STOP_RADIUS })
   })
 

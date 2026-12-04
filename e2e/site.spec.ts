@@ -92,7 +92,7 @@ test('photo falls back to monogram', async ({ page }) => {
 
 test('sections in order', async ({ page }) => {
   await page.goto('/')
-  const stops = await page.locator('[data-stop]').evaluateAll((els) => els.map((e) => e.getAttribute('data-stop')))
+  const stops = await page.locator('main [data-stop]').evaluateAll((els) => els.map((e) => e.getAttribute('data-stop')))
   expect(stops).toEqual(['0', '1', '2', '3', '4', '5', '6'])
   await expect(page.getByText('Limaze', { exact: false }).first()).toBeAttached()
   await expect(page.getByText('More on GitHub')).toBeAttached()
@@ -115,4 +115,44 @@ test('no errors while scrolling the page', async ({ page }) => {
     }
   })
   expect(errors).toEqual([])
+})
+
+test('camera starts exactly at the hero stop', async ({ page }) => {
+  await page.goto('/')
+  await page.waitForTimeout(300)
+  expect(await page.evaluate(() => Number(document.documentElement.dataset.stopProgress))).toBe(0)
+})
+
+test.describe('3D background', () => {
+  test('3D canvas renders on desktop', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop only')
+    const errors = await collectErrors(page)
+    await page.goto('/')
+    await expect(page.locator('.scene-layer canvas')).toBeVisible({ timeout: 20000 })
+    await expect(page.locator('.scene-layer')).toHaveClass(/ready/, { timeout: 20000 })
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 300) {
+        window.scrollTo(0, y)
+        await new Promise((r) => setTimeout(r, 40))
+      }
+    })
+    await page.waitForTimeout(500)
+    expect(errors).toEqual([])
+  })
+})
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce' })
+  test('reduced motion loads and scrolls without errors', async ({ page }) => {
+    const errors = await collectErrors(page)
+    await page.goto('/')
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 500) {
+        window.scrollTo(0, y)
+        await new Promise((r) => setTimeout(r, 30))
+      }
+    })
+    await page.waitForTimeout(500)
+    expect(errors).toEqual([])
+  })
 })
