@@ -35,6 +35,11 @@ export function ProjectDetail({ project, onClose }: Props) {
         e.preventDefault()
         onClose()
       }}
+      onClose={() => {
+        // The browser closed it (e.g. Android back gesture): sync React state. Skip if it was re-opened
+        // in the meantime (React StrictMode re-runs the open effect).
+        if (!ref.current?.open) onClose()
+      }}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}

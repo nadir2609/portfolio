@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { scrollToStop } from './scroll'
+import { cameraStop, scrollToStop } from './scroll'
 
 // Reference line = scrollY + viewportH * 0.5
 const tops = [0, 1000, 1800, 3000]
@@ -29,5 +29,15 @@ describe('scrollToStop', () => {
   })
   it('handles an empty list', () => {
     expect(scrollToStop([], 100, H)).toBe(0)
+  })
+})
+
+describe('cameraStop', () => {
+  it('follows the scroll continuously normally', () => {
+    expect(cameraStop(2.4, false)).toBe(2.4)
+  })
+  it('cuts to the nearest stop under reduced motion', () => {
+    expect(cameraStop(2.4, true)).toBe(2)
+    expect(cameraStop(2.6, true)).toBe(3)
   })
 })

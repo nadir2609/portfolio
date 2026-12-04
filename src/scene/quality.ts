@@ -12,7 +12,7 @@ export type QualitySettings = {
 
 export const QUALITY: Record<Exclude<Quality, 'off'>, QualitySettings> = {
   low: { nodesPerCluster: 32, dpr: [1, 1.5], bloom: false, grain: false, parallax: true, animateCamera: true, pointerGlow: false },
-  high: { nodesPerCluster: 80, dpr: [1, 2], bloom: true, grain: true, parallax: true, animateCamera: true, pointerGlow: true },
+  high: { nodesPerCluster: 80, dpr: [1, 1.5], bloom: true, grain: true, parallax: true, animateCamera: true, pointerGlow: true },
 }
 
 export function pickQuality(env: { webgl: boolean; reducedMotion: boolean; narrow: boolean; cores: number }): Quality {
@@ -24,4 +24,9 @@ export function pickQuality(env: { webgl: boolean; reducedMotion: boolean; narro
 export function motionFlags(q: Exclude<Quality, 'off'>, reducedMotion: boolean) {
   if (reducedMotion) return { parallax: false, animateCamera: false }
   return { parallax: QUALITY[q].parallax, animateCamera: QUALITY[q].animateCamera }
+}
+
+/** Runtime fallback when the frame rate stays low: high → low → off (static gradient). */
+export function nextTier(q: Quality): Quality {
+  return q === 'high' ? 'low' : 'off'
 }

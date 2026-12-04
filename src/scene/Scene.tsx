@@ -18,6 +18,7 @@ import { featuredProjects } from '../data/projects'
 import { STOPS } from '../data/stops'
 import { FRAMING, cameraPoseAt } from './cameraPath'
 import { generateNetwork } from './network'
+import { cameraStop } from './scroll'
 import type { QualitySettings } from './quality'
 
 // Pure light: add colour, leave canvas alpha untouched, so dark (fogged) nodes vanish instead of
@@ -147,9 +148,11 @@ export function Scene({ settings, motion, stopRef, activeProject, onReady }: Sce
     const dt = Math.min(delta, 0.1)
     const stop = stopRef.current ?? 0
     const t = state.clock.elapsedTime
+    // Reduced motion: cut between stops instead of flying with the scroll.
+    const camStop = cameraStop(stop, !motion.animateCamera)
 
     // Camera follows the scroll-driven pose.
-    const pose = cameraPoseAt(net.clusters, stop, framing)
+    const pose = cameraPoseAt(net.clusters, camStop, framing)
     const k = motion.animateCamera ? 1 - Math.exp(-dt * 3.2) : 1
     const px = motion.parallax && pointer.current.active ? pointer.current.x * 0.4 : 0
     const py = motion.parallax && pointer.current.active ? pointer.current.y * 0.25 : 0

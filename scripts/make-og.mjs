@@ -1,4 +1,4 @@
-// Screenshots the built hero at 1200x630 into public/og.png (link-preview image).
+// Screenshots the built hero at 1200x630 into public/og.jpg (link-preview image, kept small for WhatsApp).
 import { spawn } from 'node:child_process'
 import { chromium } from '@playwright/test'
 
@@ -22,9 +22,9 @@ try {
   await page.goto(url)
   await page.locator('.scene-layer.ready').waitFor({ timeout: 20000 }).catch(() => {})
   await page.waitForTimeout(2500)
-  await page.screenshot({ path: 'public/og.png' })
+  await page.screenshot({ path: 'public/og.jpg', type: 'jpeg', quality: 82 })
   await browser.close()
-  console.log('wrote public/og.png')
+  console.log('wrote public/og.jpg')
 } finally {
   if (process.platform === 'win32') spawn('taskkill', ['/pid', String(server.pid), '/T', '/F'], { shell: true })
   else server.kill()

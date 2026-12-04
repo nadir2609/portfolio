@@ -103,7 +103,7 @@ test('meta tags', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Nadir Askarov · AI Engineer')
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /AI Engineer/)
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png$/)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg$/)
 })
 
 test('no errors while scrolling the page', async ({ page }) => {
@@ -155,5 +155,58 @@ test.describe('reduced motion', () => {
     })
     await page.waitForTimeout(500)
     expect(errors).toEqual([])
+  })
+})
+
+test.describe('final review fixes', () => {
+  test('scroll hint sits inside the hero', async ({ page }) => {
+    await page.goto('/')
+    const box = (await page.locator('.scroll-hint').boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(page.viewportSize()!.height)
+  })
+
+  test('section eyebrows share one style', async ({ page }) => {
+    await page.goto('/')
+    const styles = await page.locator('.eyebrow').evaluateAll((els) =>
+      els.map((e) => `${getComputedStyle(e).fontSize}|${getComputedStyle(e).color}`),
+    )
+    expect(styles.length).toBeGreaterThanOrEqual(4)
+    expect(new Set(styles).size).toBe(1)
+  })
+
+  test('cards are solid enough to read over the scene', async ({ page }) => {
+    await page.goto('/')
+    const alphas = await page.locator('.panel, .project-card').evaluateAll((els) =>
+      els.map((e) => {
+        const m = getComputedStyle(e).backgroundColor.match(/rgba?\(([^)]+)\)/)
+        const parts = m ? m[1].split(',').map(Number) : [0, 0, 0, 0]
+        return parts.length === 4 ? parts[3] : 1
+      }),
+    )
+    for (const a of alphas) expect(a).toBeGreaterThanOrEqual(0.85)
+    const blur = await page.locator('.project-card').first().evaluate((e) => getComputedStyle(e).backdropFilter)
+    expect(blur === 'none' || blur === '').toBe(true)
+  })
+
+  test('dialog closed by the browser releases the scroll lock', async ({ page }) => {
+    await page.goto('/')
+    const card = page.locator('[data-slug="claimlens"]')
+    await card.click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.evaluate(() => document.querySelector('dialog')!.close())
+    await expect(page.getByRole('dialog')).toBeHidden()
+    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden')
+    await card.click()
+    await expect(page.getByRole('dialog', { name: 'ClaimLens' })).toBeVisible()
+  })
+
+  test('link preview image is a small JPEG', async ({ page, request }) => {
+    await page.goto('/')
+    const og = await page.locator('meta[property="og:image"]').getAttribute('content')
+    expect(og).toMatch(/og\.jpg$/)
+    const res = await request.get(new URL(og!, page.url()).pathname)
+    expect(res.status()).toBe(200)
+    expect(res.headers()['content-type']).toContain('image/jpeg')
+    expect((await res.body()).length).toBeLessThan(300_000)
   })
 })

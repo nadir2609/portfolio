@@ -1,6 +1,7 @@
+import { PerformanceMonitor } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { Component, useMemo, useState, type ReactNode, type RefObject } from 'react'
-import { QUALITY, motionFlags, pickQuality } from './quality'
+import { QUALITY, motionFlags, nextTier, pickQuality, type Quality } from './quality'
 import { Scene } from './Scene'
 
 class SceneErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -43,9 +44,12 @@ export default function Background3D({ stopRef, activeProject }: Background3DPro
     return { quality, reducedMotion, fov }
   }, [])
 
-  if (env.quality === 'off') return null
-  const settings = QUALITY[env.quality]
-  const motion = motionFlags(env.quality, env.reducedMotion)
+  // Runtime fallback: if the frame rate stays low, step down a tier; from low, drop to the static gradient.
+  const [tier, setTier] = useState<Quality>(env.quality)
+
+  if (tier === 'off') return null
+  const settings = QUALITY[tier]
+  const motion = motionFlags(tier, env.reducedMotion)
 
   return (
     <div className={`scene-layer${ready ? ' ready' : ''}`} aria-hidden>
@@ -56,6 +60,7 @@ export default function Background3D({ stopRef, activeProject }: Background3DPro
           gl={{ antialias: !settings.bloom, alpha: true, powerPreference: 'high-performance' }}
           style={{ pointerEvents: 'none' }}
         >
+          <PerformanceMonitor bounds={() => [30, 55]} flipflops={2} onDecline={() => setTier((t) => nextTier(t))} />
           <Scene
             settings={settings}
             motion={motion}

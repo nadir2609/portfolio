@@ -77,6 +77,15 @@ describe('content', () => {
     ])
   })
 
+  it('timeline details never repeat the role line', () => {
+    for (const t of timeline) {
+      for (const d of t.details) {
+        expect(d.toLowerCase()).not.toContain(t.role.toLowerCase())
+        expect(d.toLowerCase()).not.toContain('degree, in progress')
+      }
+    }
+  })
+
   it('stops derive from timeline', () => {
     expect(STOPS.map((s) => s.id)).toEqual([
       'hero',

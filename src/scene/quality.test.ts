@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUALITY, motionFlags, pickQuality } from './quality'
+import { QUALITY, motionFlags, nextTier, pickQuality } from './quality'
 
 const base = { webgl: true, reducedMotion: false, narrow: false, cores: 8 }
 
@@ -41,5 +41,16 @@ describe('motionFlags', () => {
       parallax: QUALITY.high.parallax,
       animateCamera: QUALITY.high.animateCamera,
     })
+  })
+})
+
+describe('runtime fallback', () => {
+  it('steps high -> low -> off when performance declines', () => {
+    expect(nextTier('high')).toBe('low')
+    expect(nextTier('low')).toBe('off')
+    expect(nextTier('off')).toBe('off')
+  })
+  it('caps the high tier pixel ratio at 1.5', () => {
+    expect(QUALITY.high.dpr[1]).toBeLessThanOrEqual(1.5)
   })
 })

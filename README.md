@@ -5,7 +5,7 @@ flies from cluster to cluster: one stop per section and per timeline entry.
 
 **Live:** _coming soon_
 
-![Preview](public/og.png)
+![Preview](public/og.jpg)
 
 ## Stack
 
@@ -25,7 +25,7 @@ npm run dev        # http://localhost:5173
 npm test           # unit tests (Vitest)
 npm run e2e        # browser tests (Playwright; run `npx playwright install chromium` once)
 npm run build      # production build → dist/
-npm run og         # regenerate public/og.png (link-preview image)
+npm run og         # regenerate public/og.jpg (link-preview image)
 ```
 
 ## Edit the content

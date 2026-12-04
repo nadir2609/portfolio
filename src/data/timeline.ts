@@ -17,13 +17,13 @@ export const timeline: TimelineEntry[] = [
     org: 'AI Academy',
     role: 'AI Engineering certificate course',
     period: 'Sep 2025 – Jul 2026',
-    details: ['AI Engineering certificate course, completed alongside university studies.'],
+    details: [],
   },
   {
     id: 'ufaz',
     org: 'French-Azerbaijani University (UFAZ)',
     role: 'Bachelor of Computer Science',
     period: 'Sep 2023 – Jun 2027',
-    details: ['Computer Science degree, in progress.'],
+    details: [],
   },
 ]

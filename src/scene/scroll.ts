@@ -15,3 +15,8 @@ export function scrollToStop(sectionTops: number[], scrollY: number, viewportH: 
   }
   return n - 1
 }
+
+/** The stop the camera should frame: continuous normally, snapped (cut, no flight) under reduced motion. */
+export function cameraStop(stop: number, reducedMotion: boolean): number {
+  return reducedMotion ? Math.round(stop) : stop
+}

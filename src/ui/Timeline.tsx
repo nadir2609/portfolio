@@ -16,11 +16,13 @@ export function Timeline() {
             <p className="period">{t.period}</p>
             <h3>{t.org}</h3>
             <p className="role">{t.role}</p>
-            <ul>
-              {t.details.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
+            {t.details.length > 0 && (
+              <ul>
+                {t.details.map((d) => (
+                  <li key={d}>{d}</li>
+                ))}
+              </ul>
+            )}
           </div>
         </article>
       ))}

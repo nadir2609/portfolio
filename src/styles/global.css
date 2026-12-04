@@ -10,7 +10,7 @@
   --ink-faint: rgba(243, 233, 220, 0.5);
   --line: #6b4a30;
   --btn-ink: #f3d9bf;
-  --card: rgba(18, 12, 9, 0.62);
+  --card: rgba(18, 12, 9, 0.86);
   --card-border: rgba(255, 179, 107, 0.14);
   --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
   --sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -129,7 +129,7 @@ h3 {
 .section {
   padding: 0 var(--pad);
 }
-.eyebrow {
+.section .eyebrow {
   font-size: 12px;
   letter-spacing: 0.22em;
   text-transform: uppercase;
@@ -144,8 +144,6 @@ h3 {
   background: var(--card);
   border: 1px solid var(--card-border);
   border-radius: 16px;
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 .chips {
   display: flex;
@@ -207,6 +205,7 @@ h3 {
 
 /* ---------- hero ---------- */
 .hero {
+  position: relative;
   min-height: 100vh;
   min-height: 100svh;
   display: flex;
@@ -376,10 +375,8 @@ h3 {
   gap: 12px;
   padding: 22px;
   border-radius: 16px;
-  background: rgba(18, 12, 9, 0.86);
+  background: var(--card);
   border: 1px solid var(--card-border);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
   transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
 }
 .project-card:hover,
