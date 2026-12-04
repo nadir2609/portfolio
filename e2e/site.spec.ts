@@ -1,0 +1,118 @@
+import { expect, test, type Page } from '@playwright/test'
+
+async function collectErrors(page: Page) {
+  const errors: string[] = []
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`))
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`console: ${m.text()}`)
+  })
+  return errors
+}
+
+test('hero actions above the fold on phone', async ({ page }) => {
+  await page.goto('/')
+  const vh = page.viewportSize()!.height
+  await expect(page.getByRole('heading', { level: 1, name: 'Nadir Askarov' })).toBeVisible()
+  const hero = page.locator('[data-stop="0"]')
+  for (const name of ['Download CV', 'Email', 'LinkedIn', 'GitHub']) {
+    const link = hero.getByRole('link', { name, exact: true })
+    await expect(link).toBeVisible()
+    const box = (await link.boundingBox())!
+    expect(box.y + box.height).toBeLessThanOrEqual(vh)
+  }
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  expect(overflow).toBeLessThanOrEqual(0)
+})
+
+test('links are valid', async ({ page, request }) => {
+  await page.goto('/')
+  const hero = page.locator('[data-stop="0"]')
+  const cvHref = await hero.getByRole('link', { name: 'Download CV' }).getAttribute('href')
+  const cv = await request.get(cvHref!)
+  expect(cv.status()).toBe(200)
+  expect(cv.headers()['content-type']).toContain('application/pdf')
+
+  await expect(hero.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute(
+    'href',
+    'mailto:nadirr2609@gmail.com',
+  )
+
+  const external = page.locator('a[href^="http"]')
+  const count = await external.count()
+  expect(count).toBeGreaterThan(5)
+  for (let i = 0; i < count; i++) {
+    await expect(external.nth(i)).toHaveAttribute('target', '_blank')
+    await expect(external.nth(i)).toHaveAttribute('rel', /noopener/)
+  }
+
+  const card = page.locator('[data-slug="ai-meeting-assistant"]')
+  await expect(card).toContainText('Code available on request')
+  await card.click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('a[href*="github.com"]')).toHaveCount(0)
+  await expect(dialog).toContainText('Code available on request')
+})
+
+test('no phone number in page', async ({ page }) => {
+  await page.goto('/')
+  const digits = (await page.content()).replace(/\D/g, '')
+  expect(digits).not.toContain('REDACTED')
+})
+
+test('detail panel keyboard', async ({ page }) => {
+  await page.goto('/')
+  const card = page.locator('[data-slug="claimlens"]')
+  await card.focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog', { name: 'ClaimLens' })
+  await expect(dialog).toBeVisible()
+  await expect(dialog.getByRole('link', { name: /View code on GitHub/ })).toHaveAttribute(
+    'href',
+    'https://github.com/nadir2609/claimlens',
+  )
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).toBe('hidden')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  expect(await page.evaluate(() => document.activeElement?.getAttribute('data-slug'))).toBe('claimlens')
+  expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden')
+})
+
+test('photo falls back to monogram', async ({ page }) => {
+  await page.route('**/photo.jpg', (r) => r.fulfill({ status: 404 }))
+  await page.goto('/')
+  const about = page.locator('[data-stop="1"]')
+  await about.scrollIntoViewIfNeeded()
+  await expect(about.getByText('NA', { exact: true })).toBeVisible()
+  const broken = await about.locator('img').evaluateAll((imgs) =>
+    imgs.filter((i) => (i as HTMLImageElement).complete && (i as HTMLImageElement).naturalWidth === 0).length,
+  )
+  expect(broken).toBe(0)
+})
+
+test('sections in order', async ({ page }) => {
+  await page.goto('/')
+  const stops = await page.locator('[data-stop]').evaluateAll((els) => els.map((e) => e.getAttribute('data-stop')))
+  expect(stops).toEqual(['0', '1', '2', '3', '4', '5', '6'])
+  await expect(page.getByText('Limaze', { exact: false }).first()).toBeAttached()
+  await expect(page.getByText('More on GitHub')).toBeAttached()
+})
+
+test('meta tags', async ({ page }) => {
+  await page.goto('/')
+  await expect(page).toHaveTitle('Nadir Askarov · AI Engineer')
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /AI Engineer/)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.png$/)
+})
+
+test('no errors while scrolling the page', async ({ page }) => {
+  const errors = await collectErrors(page)
+  await page.goto('/')
+  await page.evaluate(async () => {
+    for (let y = 0; y < document.body.scrollHeight; y += 400) {
+      window.scrollTo(0, y)
+      await new Promise((r) => setTimeout(r, 30))
+    }
+  })
+  expect(errors).toEqual([])
+})

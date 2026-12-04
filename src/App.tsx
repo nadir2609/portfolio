@@ -1,122 +1,78 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useRef, useState } from 'react'
+import { featuredProjects } from './data/projects'
+import { scrollToStop } from './scene/scroll'
+import { About } from './ui/About'
+import { Contact } from './ui/Contact'
+import { Grain } from './ui/Grain'
+import { Hero } from './ui/Hero'
+import { ProjectDetail } from './ui/ProjectDetail'
+import { Projects } from './ui/Projects'
+import { Timeline } from './ui/Timeline'
 
-function App() {
-  const [count, setCount] = useState(0)
+const YEAR = new Date().getFullYear()
+
+/** Keeps a ref updated with the continuous stop index (no React re-render per scroll frame). */
+function useStopRef() {
+  const stopRef = useRef(0)
+  useEffect(() => {
+    let tops: number[] = []
+    let raf = 0
+    const measure = () => {
+      tops = Array.from(document.querySelectorAll<HTMLElement>('[data-stop]'))
+        .sort((a, b) => Number(a.dataset.stop) - Number(b.dataset.stop))
+        .map((el) => el.getBoundingClientRect().top + window.scrollY)
+    }
+    const update = () => {
+      raf = 0
+      stopRef.current = scrollToStop(tops, window.scrollY, window.innerHeight)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    const onResize = () => {
+      measure()
+      onScroll()
+    }
+    measure()
+    update()
+    const ro = new ResizeObserver(onResize)
+    ro.observe(document.body)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
+      if (raf) cancelAnimationFrame(raf)
+    }
+  }, [])
+  return stopRef
+}
+
+export default function App() {
+  const stopRef = useStopRef()
+  const [openSlug, setOpenSlug] = useState<string | null>(null)
+  const [hoverSlug, setHoverSlug] = useState<string | null>(null)
+  const openProject = featuredProjects.find((p) => p.slug === openSlug) ?? null
+  void stopRef
+  void hoverSlug
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+      <a className="skip-link" href="#about">
+        Skip to content
+      </a>
+      <div className="vignette" aria-hidden />
+      <Grain />
+      <main className="content">
+        <Hero />
+        <About />
+        <Timeline />
+        <Projects onOpen={setOpenSlug} onHover={setHoverSlug} />
+        <Contact />
+      </main>
+      <footer className="footer">© {YEAR} Nadir Askarov · Built with React Three Fiber</footer>
+      <ProjectDetail project={openProject} onClose={() => setOpenSlug(null)} />
     </>
   )
 }
-
-export default App
