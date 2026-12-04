@@ -3,7 +3,7 @@
 A scroll-driven 3D portfolio. A glowing "AI brain" network sits behind the page, and as you scroll, the camera
 flies from cluster to cluster: one stop per section and per timeline entry.
 
-**Live:** _coming soon_
+**Live:** https://nadir-askarov.vercel.app
 
 ![Preview](public/og.jpg)
 

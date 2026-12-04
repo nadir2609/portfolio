@@ -103,7 +103,10 @@ test('meta tags', async ({ page }) => {
   await page.goto('/')
   await expect(page).toHaveTitle('Nadir Askarov · AI Engineer')
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /AI Engineer/)
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /og\.jpg$/)
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://nadir-askarov.vercel.app/og.jpg')
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', 'https://nadir-askarov.vercel.app/og.jpg')
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', 'https://nadir-askarov.vercel.app/')
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://nadir-askarov.vercel.app/')
 })
 
 test('no errors while scrolling the page', async ({ page }) => {
@@ -195,7 +198,8 @@ test.describe('final review fixes', () => {
     await expect(page.getByRole('dialog')).toBeVisible()
     await page.evaluate(() => document.querySelector('dialog')!.close())
     await expect(page.getByRole('dialog')).toBeHidden()
-    expect(await page.evaluate(() => getComputedStyle(document.body).overflow)).not.toBe('hidden')
+    // The native 'close' event is async; the lock must release shortly after, not necessarily instantly.
+    await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).overflow), { timeout: 2000 }).not.toBe('hidden')
     await card.click()
     await expect(page.getByRole('dialog', { name: 'ClaimLens' })).toBeVisible()
   })
