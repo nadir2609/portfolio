@@ -11,3 +11,11 @@ playwright-report/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# CV source and LaTeX build files (contain the phone number; never publish)
+/main.tex
+*.aux
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
