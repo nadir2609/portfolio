@@ -56,8 +56,9 @@ test('links are valid', async ({ page, request }) => {
 
 test('no phone number in page', async ({ page }) => {
   await page.goto('/')
-  const digits = (await page.content()).replace(/\D/g, '')
-  expect(digits).not.toContain('REDACTED')
+  const AZ_PHONE = /(?<!\d)(?:\+?994[\s-]*|\(?0)\(?(?:10|50|51|55|60|70|77|99)\)?[\s-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/
+  expect(await page.content()).not.toMatch(AZ_PHONE)
+  expect(await page.locator('body').innerText()).not.toMatch(AZ_PHONE)
 })
 
 test('detail panel keyboard', async ({ page }) => {

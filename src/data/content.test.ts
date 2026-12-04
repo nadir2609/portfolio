@@ -4,6 +4,8 @@ import { timeline } from './timeline'
 import { featuredProjects, moreProjects } from './projects'
 import { STOPS, stopIndex } from './stops'
 
+// Any Azerbaijani mobile number, in common spellings. (The real one must never appear in source.)
+const AZ_PHONE = /(?<!\d)(?:\+?994[\s-]*|\(?0)\(?(?:10|50|51|55|60|70|77|99)\)?[\s-]*\d{3}[\s-]*\d{2}[\s-]*\d{2}(?!\d)/
 const REPO_URL = /^https:\/\/github\.com\/nadir2609\/[\w.-]+$/
 const EXCLUDED = [
   'baku-jobhunt',
@@ -90,12 +92,17 @@ describe('content', () => {
 
   it('no phone number or excluded repo anywhere in content', () => {
     const json = JSON.stringify({ profile, timeline, featuredProjects, moreProjects })
-    const digits = json.replace(/\D/g, '')
-    expect(digits).not.toContain('REDACTED')
-    expect(digits).not.toContain('REDACTED')
+    expect(json).not.toMatch(AZ_PHONE)
     for (const name of EXCLUDED) {
       expect(json.toLowerCase()).not.toContain(name.toLowerCase())
     }
+  })
+
+  it('phone pattern catches common spellings (fake number)', () => {
+    for (const n of ['+994 50 123 45 67', '+994501234567', '(050) 123-45-67', '0501234567']) {
+      expect(n).toMatch(AZ_PHONE)
+    }
+    expect('Sep 2023 – Jun 2027').not.toMatch(AZ_PHONE)
   })
 
   it('links are https or mailto', () => {
