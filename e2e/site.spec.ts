@@ -143,6 +143,26 @@ test.describe('3D background', () => {
     await page.waitForTimeout(500)
     expect(errors).toEqual([])
   })
+
+  test('3D canvas survives a stretch of slow frames', async ({ page }, info) => {
+    test.skip(info.project.name !== 'desktop', 'desktop only')
+    await page.goto('/')
+    await expect(page.locator('.scene-layer')).toHaveClass(/ready/, { timeout: 20000 })
+    // Once the scene is up, busy-wait ~45ms per frame for 10s (~20 fps): long enough
+    // for the performance monitor to decline more than once. The background must stay.
+    await page.evaluate(() => {
+      const end = performance.now() + 10000
+      const tick = () => {
+        const t = performance.now()
+        if (t > end) return
+        while (performance.now() - t < 45) {}
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await page.waitForTimeout(13000)
+    await expect(page.locator('.scene-layer canvas')).toBeVisible()
+  })
 })
 
 test.describe('reduced motion', () => {

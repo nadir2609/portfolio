@@ -44,7 +44,7 @@ export default function Background3D({ stopRef, activeProject }: Background3DPro
     return { quality, reducedMotion, fov }
   }, [])
 
-  // Runtime fallback: if the frame rate stays low, step down a tier; from low, drop to the static gradient.
+  // Runtime fallback: if the frame rate stays low, step down from high to low (never to off).
   const [tier, setTier] = useState<Quality>(env.quality)
 
   if (tier === 'off') return null

@@ -45,9 +45,9 @@ describe('motionFlags', () => {
 })
 
 describe('runtime fallback', () => {
-  it('steps high -> low -> off when performance declines', () => {
+  it('steps high -> low when performance declines, and never turns the background off', () => {
     expect(nextTier('high')).toBe('low')
-    expect(nextTier('low')).toBe('off')
+    expect(nextTier('low')).toBe('low')
     expect(nextTier('off')).toBe('off')
   })
   it('caps the high tier pixel ratio at 1.5', () => {

@@ -26,7 +26,11 @@ export function motionFlags(q: Exclude<Quality, 'off'>, reducedMotion: boolean) 
   return { parallax: QUALITY[q].parallax, animateCamera: QUALITY[q].animateCamera }
 }
 
-/** Runtime fallback when the frame rate stays low: high → low → off (static gradient). */
+/**
+ * Runtime fallback when the frame rate stays low: high → low, and low stays low.
+ * A slow stretch (shader compile, busy tab, battery saver, fast scroll) must never
+ * remove the background for good; 'off' is reserved for browsers without WebGL.
+ */
 export function nextTier(q: Quality): Quality {
-  return q === 'high' ? 'low' : 'off'
+  return q === 'high' ? 'low' : q
 }
