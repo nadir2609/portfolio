@@ -134,6 +134,9 @@ test.describe('3D background', () => {
     await page.goto('/')
     await expect(page.locator('.scene-layer canvas')).toBeVisible({ timeout: 20000 })
     await expect(page.locator('.scene-layer')).toHaveClass(/ready/, { timeout: 20000 })
+    // The opaque-black canvas must be added onto the page; see the gl comment in Background3D.
+    // (Headless renders in software, so it cannot catch the GPU-only invisible-canvas bug itself.)
+    await expect(page.locator('.scene-layer')).toHaveCSS('mix-blend-mode', 'plus-lighter')
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += 300) {
         window.scrollTo(0, y)

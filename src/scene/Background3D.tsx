@@ -57,7 +57,10 @@ export default function Background3D({ stopRef, activeProject }: Background3DPro
         <Canvas
           dpr={settings.dpr}
           camera={{ fov: env.fov, near: 0.1, far: 80 }}
-          gl={{ antialias: !settings.bloom, alpha: true, powerPreference: 'high-performance' }}
+          // alpha: false makes three clear to opaque black; the scene is pure additive light on it, and
+          // .scene-layer adds it onto the page with mix-blend-mode. With alpha: true the canvas held
+          // colour at alpha 0, which GPU compositors (e.g. Chrome on D3D11) drop: invisible background.
+          gl={{ antialias: !settings.bloom, alpha: false, powerPreference: 'high-performance' }}
           style={{ pointerEvents: 'none' }}
         >
           <PerformanceMonitor bounds={() => [30, 55]} flipflops={2} onDecline={() => setTier((t) => nextTier(t))} />

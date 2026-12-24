@@ -21,8 +21,8 @@ import { generateNetwork } from './network'
 import { cameraStop } from './scroll'
 import type { QualitySettings } from './quality'
 
-// Pure light: add colour, leave canvas alpha untouched, so dark (fogged) nodes vanish instead of
-// painting dark specks over the CSS background.
+// Pure light: add colour onto the opaque black canvas, so dark (fogged) nodes vanish instead of
+// painting dark specks. The layer is added onto the CSS background with mix-blend-mode (global.css).
 const LIGHT_BLEND = {
   transparent: true,
   depthWrite: false,

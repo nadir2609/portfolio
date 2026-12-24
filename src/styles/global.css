@@ -86,6 +86,9 @@ h3 {
   pointer-events: none;
   opacity: 0;
   transition: opacity 1.4s ease;
+  /* The canvas is opaque black + additive light; add it onto the page so black is a no-op. */
+  mix-blend-mode: screen;
+  mix-blend-mode: plus-lighter;
 }
 .scene-layer.ready {
   opacity: 1;
